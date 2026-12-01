@@ -29,7 +29,7 @@ from sensor_msgs.msg import JointState
 from trajectory_msgs.msg import JointTrajectoryPoint
 from control_msgs.action import FollowJointTrajectory, GripperCommand
 
-from amr_interfaces.msg import ArmStatus
+from amr_interfaces.msg import ArmStatus, LlcStatus
 from amr_interfaces.srv import ArmCommand, SetGripper
 
 from . import trajectory as traj
@@ -75,10 +75,15 @@ class ArmController(Node):
         self.busy = threading.Lock()
         self.q = None
         self.status = None
+        self.estop = False
         cb = ReentrantCallbackGroup()
         self.create_subscription(JointState, 'joint_states', self.on_joints,
                                  qos_profile_sensor_data, callback_group=cb)
         self.create_subscription(ArmStatus, 'arm/status', self.on_status, STATUS_QOS,
+                                 callback_group=cb)
+        # El paro sostiene el brazo pero no lo deshabilita: sin esto la meta seguiría
+        # esperando el vértice hasta su timeout.
+        self.create_subscription(LlcStatus, 'llc/status', self.on_llc, STATUS_QOS,
                                  callback_group=cb)
         self.arm_cli = self.create_client(ArmCommand, 'llc/arm_command', callback_group=cb)
         self.grip_cli = self.create_client(SetGripper, 'llc/set_gripper', callback_group=cb)
@@ -103,6 +108,16 @@ class ArmController(Node):
     def on_status(self, msg):
         with self.lock:
             self.status = msg
+
+    def on_llc(self, msg):
+        with self.lock:
+            self.estop = bool(msg.estop)
+
+    def check_estop(self, code=FJT.PATH_TOLERANCE_VIOLATED):
+        with self.lock:
+            estop = self.estop
+        if estop:
+            raise Abort(code, 'paro de emergencia: el brazo quedó sostenido donde frenó')
 
     def joints_now(self):
         with self.lock:
@@ -201,6 +216,7 @@ class ArmController(Node):
 
     def follow(self, goal_handle):
         p = lambda n: self.get_parameter(n).value  # noqa: E731
+        self.check_estop(FJT.INVALID_GOAL)
         pts = self.reorder(goal_handle.request.trajectory)
         q_now = self.joints_now()
         if q_now is None:
@@ -228,6 +244,7 @@ class ArmController(Node):
             if max(abs(a - b) for a, b in zip(q_prev, q_next)) < 1e-4:
                 t_prev = t_next
                 continue
+            self.check_estop()
             a = traj.segment_accel(q_prev, q_next, t_next - t_prev, p('max_accel'),
                                    p('min_accel'))
             res = self.call(self.arm_cli, ArmCommand.Request(
@@ -251,6 +268,7 @@ class ArmController(Node):
             if goal_handle.is_cancel_requested:
                 self.hold()
                 raise Abort(FJT.PATH_TOLERANCE_VIOLATED, 'cancelado')
+            self.check_estop()
             q = self.joints_now()
             with self.lock:
                 in_pos = self.status is not None and all(self.status.in_position)
@@ -284,6 +302,7 @@ class ArmController(Node):
         cur = cmd.max_effort if cmd.max_effort > 0.0 else float(p('gripper_max_current'))
         result = GripperCommand.Result()
         try:
+            self.check_estop(0)
             res = self.call(self.grip_cli, SetGripper.Request(
                 position=float(closure), max_current_a=float(cur)))
             if not res.accepted:
@@ -295,7 +314,11 @@ class ArmController(Node):
         end = time.monotonic() + float(p('gripper_timeout'))
         while time.monotonic() < end and not goal_handle.is_cancel_requested:
             with self.lock:
-                s = self.status
+                s, estop = self.status, self.estop
+            if estop:
+                self.get_logger().warn('gripper: ' + 'paro de emergencia: el brazo quedó sostenido donde frenó')
+                goal_handle.abort()
+                return result
             if s is not None:
                 result.position = (1.0 - s.gripper_position) * travel
                 result.effort = float(s.gripper_current_a)

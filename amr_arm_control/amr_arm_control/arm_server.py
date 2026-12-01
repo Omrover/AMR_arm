@@ -39,7 +39,7 @@ from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 from moveit_msgs.srv import GetStateValidity
 
 from amr_interfaces.action import MoveArm, PickObject, PlaceObject
-from amr_interfaces.msg import ArmStatus
+from amr_interfaces.msg import ArmStatus, LlcStatus
 from amr_interfaces.srv import ArmCommand, SetGripper
 
 from . import kinematics as kin
@@ -138,10 +138,15 @@ class ArmServer(Node):
         self.busy = threading.Lock()     # una acción a la vez
         self.q = None
         self.status = None
+        self.estop = False
         cb = ReentrantCallbackGroup()
         self.create_subscription(JointState, 'joint_states', self.on_joints,
                                  qos_profile_sensor_data, callback_group=cb)
         self.create_subscription(ArmStatus, 'arm/status', self.on_status, STATUS_QOS,
+                                 callback_group=cb)
+        # El paro sostiene el brazo sin deshabilitarlo: cada espera lo revisa y aborta
+        # en vez de agotar su timeout.
+        self.create_subscription(LlcStatus, 'llc/status', self.on_llc, STATUS_QOS,
                                  callback_group=cb)
         self.arm_cli = self.create_client(ArmCommand, 'llc/arm_command', callback_group=cb)
         self.grip_cli = self.create_client(SetGripper, 'llc/set_gripper', callback_group=cb)
@@ -171,6 +176,16 @@ class ArmServer(Node):
         with self.lock:
             self.status = msg
 
+    def on_llc(self, msg):
+        with self.lock:
+            self.estop = bool(msg.estop)
+
+    def check_estop(self):
+        with self.lock:
+            estop = self.estop
+        if estop:
+            raise Failure(ERR_MCU, 'paro de emergencia: el brazo quedó sostenido donde frenó')
+
     def joints_now(self):
         with self.lock:
             return list(self.q) if self.q is not None else None
@@ -196,6 +211,7 @@ class ArmServer(Node):
         while time.monotonic() < end:
             if goal_handle is not None and goal_handle.is_cancel_requested:
                 raise Failure(ERR_CANCELED, 'cancelado')
+            self.check_estop()
             if predicate():
                 return True
             time.sleep(0.02)
@@ -232,6 +248,7 @@ class ArmServer(Node):
             raise Failure(ERR_LIMITS, f'fuera de límites: {bad}')
         if not self.wait_for(lambda: self.joints_now() is not None, 3.0):
             raise Failure(ERR_MCU, 'sin /joint_states del brazo')
+        self.check_estop()
         self.ensure_enabled()
         if self.get_parameter('use_moveit').value:
             self.move_via_moveit(goal_handle, q_goal, scale, on_progress, linear)
@@ -444,6 +461,11 @@ class ArmServer(Node):
                 gh.cancel_goal_async()
                 self.hold()
                 raise Failure(ERR_CANCELED, 'cancelado')
+            try:
+                self.check_estop()
+            except Failure:
+                gh.cancel_goal_async()
+                raise
             if time.monotonic() > end:
                 gh.cancel_goal_async()
                 self.hold()
