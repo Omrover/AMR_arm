@@ -21,10 +21,14 @@ arm_server:
       # dock_view: ajustada en el robot (2026-11-27): eslabón 2 apenas arriba del tope,
       # codo como en rest y gripper colineal con l4 (q4 = 0).
       dock_view: [3.14159, 0.056, 0.0, 0.0]
-      # scan: [180, 42, -30, -10]° ajustada en el robot (2026-11-27). El eslabón 2 inclinado
-      # carga la junta 2 con la gravedad (-8 N·m): la anterior, casi vertical (+2.9 N·m),
-      # temblaba por el juego del reductor.
-      scan: [3.14159, 0.733, -0.524, -0.175]
+      # scan: [180, 60, -52, 10]° (2026-11-30). La anterior, [180, 42, -30, -10]°, dejaba la
+      # cámara casi horizontal y apenas veía la mesa. El eslabón 2 sigue inclinado para que
+      # la gravedad cargue la junta 2 siempre del mismo lado (casi vertical temblaba por el
+      # juego del reductor). Cámara a ~0.74 m mirando ~18° abajo: en una mesa de 0.50-0.55 m
+      # ve la pieza desde x ~0.50 (borde inferior de la imagen) hacia adelante. Con q4 = 25°
+      # mira ~33° abajo y la zona de agarre (x 0.40-0.70) queda al centro.
+      # Mantener igual el group_state "scan" del SRDF (amr_arm_moveit_config).
+      scan: [3.14159, 1.0472, -0.9076, 0.1745]
       # tray_above: sobre la bandeja detrás del brazo, ~0.53 m del piso. Con el gripper
       # horizontal la bandeja tiene que ir elevada (~0.50-0.84 m, reach_map).
       tray_above: [0.0, 1.149, -0.298, -0.785]
