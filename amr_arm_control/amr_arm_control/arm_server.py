@@ -67,6 +67,7 @@ DEFAULT_POSES = {
     'dock_view': [3.14159, 0.056, 0.0, 0.0],  # gripper horizontal, cámara al frente a 0.415 m
     'scan': [math.pi, 1.0472, -0.9076, 0.1745],  # [180, 60, -52, 10]°: cámara a la mesa
     'tray_above': [0.0, 1.149, -0.298, -0.785],    # sobre la bandeja, gripper a -45°
+    'carry': [math.pi, 0.7906, -0.9320, 0.1396],   # pieza en el gripper al navegar
 }
 
 

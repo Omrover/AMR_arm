@@ -8,7 +8,7 @@ arm_server:
     joint_tolerance: 0.02     # rad
     # Poses tentativas: todos los eslabones fuera del plano del LiDAR. Ajustar
     # con la geometría real (CAD) y probar con el brazo en el aire.
-    pose_names: [rest, stow, dock_view, scan, tray_above]
+    pose_names: [rest, stow, dock_view, scan, tray_above, carry]
     poses:
       # rest: el brazo sentado en su tope (pose de calibración, arm_ref_pose en
       # arm.yaml). q2 = -0.05 queda 0.009 rad arriba de la referencia: ahí el link 2
@@ -32,6 +32,11 @@ arm_server:
       # tray_above: sobre la bandeja detrás del brazo, ~0.53 m del piso. Con el gripper
       # horizontal la bandeja tiene que ir elevada (~0.50-0.84 m, reach_map).
       tray_above: [0.0, 1.149, -0.298, -0.785]
+      # carry: llevar la pieza en el gripper mientras navega (la bandeja del URDF queda
+      # fuera de alcance con el gripper horizontal). [180, 45.3, -53.4, 8.0]°: TCP en
+      # (0.30, 0, 0.72) de base_footprint, gripper horizontal (la pieza va vertical, arriba
+      # de las mesas de 0.57-0.64 m). Misma forma que scan. Igual en el SRDF.
+      carry: [3.14159, 0.7906, -0.9320, 0.1396]
     # Agarre con el gripper siempre horizontal: pregrasp approach_distance antes de la
     # pieza (sobre la radial desde la base del brazo), avance recto, cerrar, subir
     # lift_height. Al dejar: arriba, bajar, soltar, retirarse approach_distance.
