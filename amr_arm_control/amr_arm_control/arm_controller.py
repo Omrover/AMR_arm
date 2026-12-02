@@ -264,6 +264,7 @@ class ArmController(Node):
     def wait_vertex(self, goal_handle, fb, q_goal, tol, timeout):
         time.sleep(0.1)  # el MCU tarda un ciclo en dejar de reportar in_position
         end = time.monotonic() + timeout
+        held = None
         while True:
             if goal_handle.is_cancel_requested:
                 self.hold()
@@ -281,6 +282,17 @@ class ArmController(Node):
                 goal_handle.publish_feedback(fb)
                 if in_pos and all(abs(a - b) <= tol for a, b in zip(q, q_goal)):
                     return
+                # in_position con el brazo lejos del vértice: el MCU ya no sigue esta
+                # meta (lo detuvo un paro corto que /llc/status, a 2 Hz, no alcanzó a ver).
+                if in_pos:
+                    held = held if held is not None else time.monotonic()
+                    if time.monotonic() - held > 0.5:
+                        err = max(abs(a - b) for a, b in zip(q, q_goal))
+                        raise Abort(FJT.PATH_TOLERANCE_VIOLATED,
+                                    f'el MCU detuvo el brazo a {math.degrees(err):.1f}° del '
+                                    'vértice (¿paro breve?)')
+                else:
+                    held = None
             if not enabled:
                 raise Abort(FJT.PATH_TOLERANCE_VIOLATED,
                             'el brazo dejó de estar habilitado (e-stop o falla)')
