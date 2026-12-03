@@ -21,14 +21,14 @@ arm_server:
       # dock_view: ajustada en el robot (2026-11-27): eslabón 2 apenas arriba del tope,
       # codo como en rest y gripper colineal con l4 (q4 = 0).
       dock_view: [3.14159, 0.056, 0.0, 0.0]
-      # scan: [180, 60, -52, 10]° (2026-11-30). La anterior, [180, 42, -30, -10]°, dejaba la
-      # cámara casi horizontal y apenas veía la mesa. El eslabón 2 sigue inclinado para que
-      # la gravedad cargue la junta 2 siempre del mismo lado (casi vertical temblaba por el
-      # juego del reductor). Cámara a ~0.74 m mirando ~18° abajo: en una mesa de 0.50-0.55 m
-      # ve la pieza desde x ~0.50 (borde inferior de la imagen) hacia adelante. Con q4 = 25°
-      # mira ~33° abajo y la zona de agarre (x 0.40-0.70) queda al centro.
+      # scan: [180, 70, -100, 65]° (2026-12-02), elegida con la FK de MoveIt y libre de
+      # choques: cámara a 0.89 m mirando 33° abajo; el centro de la imagen cae en x 0.65
+      # sobre la mesa de INICIO y en x 0.57 sobre la del UR3 (sus zonas). La anterior,
+      # [180, 60, -52, 10]° (30 nov), dejaba la cámara a 0.75 m y 16° abajo: veía las mesas
+      # casi rasantes (sin profundidad en la del UR3). El eslabón 2 sigue inclinado para que
+      # la gravedad cargue la junta 2 siempre del mismo lado.
       # Mantener igual el group_state "scan" del SRDF (amr_arm_moveit_config).
-      scan: [3.14159, 1.0472, -0.9076, 0.1745]
+      scan: [3.14159, 1.2217, -1.7453, 1.1345]
       # tray_above: sobre la bandeja detrás del brazo, ~0.53 m del piso. Con el gripper
       # horizontal la bandeja tiene que ir elevada (~0.50-0.84 m, reach_map).
       tray_above: [0.0, 1.149, -0.298, -0.785]
