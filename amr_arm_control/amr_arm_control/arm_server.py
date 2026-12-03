@@ -65,7 +65,7 @@ DEFAULT_POSES = {
     'rest': [3.14159, -0.05, 0.0, 0.0],       # sentado en su tope, codo a 90°
     'stow': [0.0, 0.865, -0.738, 1.570],        # todo arriba del robot, gripper a 90°
     'dock_view': [3.14159, 0.056, 0.0, 0.0],  # gripper horizontal, cámara al frente a 0.415 m
-    'scan': [math.pi, 1.2217, -1.7453, 1.1345],  # [180, 70, -100, 65]°: cámara alta a la mesa
+    'scan': [math.pi, 1.2217, -1.2566, 0.5585],  # [180, 70, -72, 32]°: cámara a 0.80 m, 28° abajo
     'tray_above': [0.0, 1.149, -0.298, -0.785],    # sobre la bandeja, gripper a -45°
     'carry': [math.pi, 0.7906, -0.9320, 0.1396],   # pieza en el gripper al navegar
 }

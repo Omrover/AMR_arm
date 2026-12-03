@@ -46,8 +46,8 @@
     <group_state name="scan" group="arm">
         <joint name="arm_joint_1" value="3.14159"/>
         <joint name="arm_joint_2" value="1.2217"/>
-        <joint name="arm_joint_3" value="-1.7453"/>
-        <joint name="arm_joint_4" value="1.1345"/>
+        <joint name="arm_joint_3" value="-1.2566"/>
+        <joint name="arm_joint_4" value="0.5585"/>
     </group_state>
     <group_state name="tray_above" group="arm">
         <joint name="arm_joint_1" value="0"/>
