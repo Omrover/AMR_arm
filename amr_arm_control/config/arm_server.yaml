@@ -17,7 +17,9 @@ arm_server:
       # las poses físicas no cambian, el modelo deja de ver choques que no existen.
       rest: [3.14159, -0.05, 0.0, 0.0]
       # stow, scan y tray_above: q4 ajustada en el robot (2026-11-27): 90°, 1° y -45°.
-      stow: [0.0, 0.865, -0.738, 1.570]
+      # q1 0.03 y no 0 (3 dic): en 0 el brazo quedaba en -0.0004 rad, fuera del límite
+      # inferior, y MoveIt rechazaba el siguiente movimiento (START_STATE_INVALID).
+      stow: [0.03, 0.865, -0.738, 1.570]
       # dock_view: ajustada en el robot (2026-11-27): eslabón 2 apenas arriba del tope,
       # codo como en rest y gripper colineal con l4 (q4 = 0).
       dock_view: [3.14159, 0.056, 0.0, 0.0]
@@ -34,7 +36,7 @@ arm_server:
       scan: [1.5708, 1.2217, -1.2566, 0.5585]
       # tray_above: sobre la bandeja detrás del brazo, ~0.53 m del piso. Con el gripper
       # horizontal la bandeja tiene que ir elevada (~0.50-0.84 m, reach_map).
-      tray_above: [0.0, 1.149, -0.298, -0.785]
+      tray_above: [0.03, 1.149, -0.298, -0.785]
       # carry: llevar la pieza en el gripper mientras navega (la bandeja del URDF queda
       # fuera de alcance con el gripper horizontal). [180, 45.3, -53.4, 8.0]°: TCP en
       # (0.30, 0, 0.72) de base_footprint, gripper horizontal (la pieza va vertical, arriba
