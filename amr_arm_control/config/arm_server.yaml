@@ -27,8 +27,11 @@ arm_server:
       # de q3/q4 mueve casi igual a la cámara y al gripper (se compensa en parte). La de la
       # mañana, [180, 70, -100, 65]° (0.89 m, 33°), quedó muy inclinada; la de 30 nov,
       # [180, 60, -52, 10]° (0.75 m, 16°), veía las mesas casi rasantes.
+      # 3 dic: q1 = 90° -> la cámara mira al lado DERECHO del robot (-y): el robot llega con
+      # la mesa a su derecha, sin tener que girar de frente a ella junto al borde. Centro de
+      # la imagen en (0.14, -0.52) sobre la mesa de INICIO (FK de MoveIt; válida, sin choques).
       # Mantener igual el group_state "scan" del SRDF (amr_arm_moveit_config).
-      scan: [3.14159, 1.2217, -1.2566, 0.5585]
+      scan: [1.5708, 1.2217, -1.2566, 0.5585]
       # tray_above: sobre la bandeja detrás del brazo, ~0.53 m del piso. Con el gripper
       # horizontal la bandeja tiene que ir elevada (~0.50-0.84 m, reach_map).
       tray_above: [0.0, 1.149, -0.298, -0.785]
